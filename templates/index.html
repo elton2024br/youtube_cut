@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Extractor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Extract favorite scenes from YouTube videos</h1>
+        </header>
+
+        <main>
+            <!-- Seção de entrada da URL -->
+            <section class="url-section">
+                <div class="input-group">
+                    <input 
+                        type="url" 
+                        id="videoUrl" 
+                        placeholder="Paste youtube video URL (try our test example !)"
+                        class="url-input"
+                    >
+                    <button id="startBtn" class="btn btn-start">Start</button>
+                </div>
+            </section>
+
+            <!-- Seção do player e controles -->
+            <section class="player-section" id="playerSection" style="display: none;">
+                <div class="video-info">
+                    <h3 id="videoTitle">Título do vídeo aparecerá aqui</h3>
+                    <p id="videoMeta">Autor • Duração • Views</p>
+                </div>
+
+                <div class="player-container">
+                    <iframe 
+                        id="youtubePlayer" 
+                        width="100%" 
+                        height="400"
+                        src="" 
+                        frameborder="0" 
+                        allowfullscreen>
+                    </iframe>
+                </div>
+
+                <div class="controls-section">
+                    <div class="time-display">
+                        <span>current time:</span>
+                        <span id="currentTime" class="time-value">0</span>
+                        <span>s</span>
+                    </div>
+
+                    <div class="time-controls">
+                        <button id="prevBtn" class="btn btn-nav">◀</button>
+                        <div class="time-inputs">
+                            <div class="input-group">
+                                <button id="setStartBtn" class="btn btn-time">start</button>
+                                <span>start: <input type="number" id="startTime" value="0" min="0" step="0.1"></span>
+                            </div>
+                            <div class="input-group">
+                                <button id="setEndBtn" class="btn btn-time">end</button>
+                                <span>end: <input type="number" id="endTime" value="0" min="0" step="0.1"></span>
+                            </div>
+                        </div>
+                        <button id="nextBtn" class="btn btn-nav">▶</button>
+                    </div>
+
+                    <div class="duration-display">
+                        <span>duration: <span id="clipDuration">0</span> s</span>
+                    </div>
+
+                    <!-- Seção de opções de download -->
+                    <div class="download-options">
+                        <h4>Opções de Download</h4>
+                        
+                        <div class="options-grid">
+                            <!-- Seletor de Resolução -->
+                            <div class="option-group">
+                                <label for="resolutionSelect">Resolução:</label>
+                                <select id="resolutionSelect" class="option-select">
+                                    <option value="480p">480p (SD)</option>
+                                    <option value="720p" selected>720p (HD)</option>
+                                    <option value="1080p">1080p (Full HD)</option>
+                                    <option value="2K">2K (1440p)</option>
+                                    <option value="4K">4K (2160p)</option>
+                                </select>
+                            </div>
+
+                            <!-- Seletor de Proporção de Tela -->
+                            <div class="option-group">
+                                <label for="aspectRatioSelect">Proporção de Tela:</label>
+                                <select id="aspectRatioSelect" class="option-select">
+                                    <option value="16:9" selected>16:9 (YouTube Padrão)</option>
+                                    <option value="9:16">9:16 (TikTok/Reels)</option>
+                                    <option value="1:1">1:1 (Instagram Feed)</option>
+                                    <option value="4:5">4:5 (Instagram Vertical)</option>
+                                    <option value="21:9">21:9 (Cinemático)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Preview das opções selecionadas -->
+        <div class="options-preview">
+            <span id="optionsPreview">Resolução: 720p • Proporção: 16:9</span>
+        </div>
+    </div>
+
+    <!-- Cache Management -->
+    <div class="cache-section">
+        <h4>Gerenciamento de Cache</h4>
+        <div class="cache-controls">
+            <button id="viewCacheStats" class="btn btn-secondary">Ver Estatísticas</button>
+            <button id="clearCache" class="btn btn-warning">Limpar Cache</button>
+        </div>
+        <div id="cacheStats" class="cache-stats" style="display: none;">
+            <div class="stat-item">
+                <span class="stat-label">Vídeos em Cache:</span>
+                <span id="cacheVideosCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Tamanho Total:</span>
+                <span id="cacheSize">0 MB</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Uso do Cache:</span>
+                <div class="progress-bar-small">
+                    <div id="cacheUsageBar" class="progress-fill-small"></div>
+                </div>
+                <span id="cacheUsagePercent">0%</span>
+            </div>
+        </div>
+    </div>
+
+                    <div class="action-buttons">
+                        <button id="previewBtn" class="btn btn-secondary" disabled>Preview</button>
+                        <button id="downloadBtn" class="btn btn-primary" disabled>Download</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção de loading -->
+            <section class="loading-section" id="loadingSection" style="display: none;">
+                <div class="loading-spinner"></div>
+                <p id="loadingText">Processando...</p>
+                
+                <!-- Barra de progresso real -->
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span id="progressText">0%</span>
+                        <span id="progressDetails">Iniciando...</span>
+                    </div>
+                </div>
+
+                <!-- Etapas do processo -->
+                <div class="process-steps">
+                    <div class="step" id="step1">
+                        <div class="step-icon">📥</div>
+                        <div class="step-text">Baixando vídeo</div>
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="step-icon">✂️</div>
+                        <div class="step-text">Cortando vídeo</div>
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="step-icon">🎨</div>
+                        <div class="step-text">Aplicando efeitos</div>
+                    </div>
+                    <div class="step" id="step4">
+                        <div class="step-icon">💾</div>
+                        <div class="step-text">Finalizando</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção de erro -->
+            <section class="error-section" id="errorSection" style="display: none;">
+                <div class="error-message">
+                    <h3>❌ Erro</h3>
+                    <p id="errorText"></p>
+                    <button id="tryAgainBtn" class="btn btn-secondary">Tentar Novamente</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
